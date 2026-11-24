@@ -451,6 +451,8 @@ public class KafkaAdminService {
             Thread.currentThread().interrupt();
         }
         Throwable causa = e.getCause() != null ? e.getCause() : e;
-        return new KafkaNoDisponibleException("No se pudo " + operacion + ": " + causa.getMessage(), causa);
+        String detalle = causa.getMessage() != null ? causa.getMessage()
+                : causa instanceof TimeoutException ? "tiempo de espera agotado" : causa.getClass().getSimpleName();
+        return new KafkaNoDisponibleException("No se pudo " + operacion + ": " + detalle, causa);
     }
 }

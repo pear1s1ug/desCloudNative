@@ -3,6 +3,7 @@ package com.backend.streaming.consumer;
 import com.backend.analitica.service.InventarioAnaliticaService;
 import com.backend.streaming.event.InventarioEvent;
 import com.backend.streaming.soporte.EventosProcesados;
+import com.backend.streaming.soporte.ReconstruccionDeEstado;
 import com.backend.streaming.soporte.ValidadorEventos;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.slf4j.Logger;
@@ -12,7 +13,7 @@ import org.springframework.stereotype.Component;
 
 /** Lee el tópico de inventario, valida y delega en InventarioAnaliticaService. */
 @Component
-public class InventarioStreamConsumer {
+public class InventarioStreamConsumer extends ReconstruccionDeEstado {
 
     private static final Logger log = LoggerFactory.getLogger(InventarioStreamConsumer.class);
 
