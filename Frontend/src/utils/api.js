@@ -73,5 +73,8 @@ export const crearOrdenAPI = (items) =>
 export const fetchUsuariosAPI = () => apiFetch('/api/usuarios');
 export const fetchMiPerfilAPI = () => apiFetch('/api/usuarios/me');
 
+// Analítica en tiempo real (Kafka)
+export const fetchAnaliticaAPI = () => apiFetch('/api/analitica/resumen');
+
 // Claims validados por el BFF
 export const fetchClaimsBackendAPI = () => apiFetch('/api/me');

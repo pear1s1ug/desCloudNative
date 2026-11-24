@@ -20,4 +20,9 @@ public class RestClientConfig {
     public RestClient usuariosClient(@Value("${app.services.usuarios-url}") String url) {
         return RestClient.builder().baseUrl(url).build();
     }
+
+    @Bean
+    public RestClient analiticaClient(@Value("${app.services.analitica-url}") String url) {
+        return RestClient.builder().baseUrl(url).build();
+    }
 }

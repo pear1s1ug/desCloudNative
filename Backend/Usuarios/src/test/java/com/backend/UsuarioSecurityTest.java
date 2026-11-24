@@ -5,6 +5,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import com.backend.messaging.producer.UsuarioEventPublisher;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
@@ -24,6 +26,10 @@ class UsuarioSecurityTest {
 
     @Autowired
     private MockMvc mvc;
+
+    // El test de seguridad no depende del broker
+    @MockitoBean
+    private UsuarioEventPublisher usuarioEventPublisher;
 
     @Test
     void sinToken_401() throws Exception {

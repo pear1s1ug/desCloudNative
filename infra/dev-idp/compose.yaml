@@ -1,0 +1,24 @@
+# =====================================================================
+#  Emisor de JWT para pruebas locales (sin Entra ID)
+#  En la nube los tokens los emite Azure Entra ID; aquí se emiten tokens
+#  con los mismos claims (oid, name, roles, scp, aud) firmados con RS256,
+#  para probar los microservicios sin depender del tenant.
+#
+#  Microservicios (.env):
+#    AZURE_ISSUER=http://localhost:8095/nexus
+#    AZURE_JWKS_URI=http://localhost:8095/nexus/jwks
+#    AZURE_AUDIENCES=api://nexus-gaming-local
+#  Token:  ./token.sh admin   |   ./token.sh cliente
+# =====================================================================
+services:
+  dev-idp:
+    image: ghcr.io/navikt/mock-oauth2-server:2.1.10
+    container_name: dev-idp
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8095:8080"
+    environment:
+      SERVER_PORT: 8080
+      JSON_CONFIG_PATH: /config/config.json
+    volumes:
+      - ./config.json:/config/config.json:ro

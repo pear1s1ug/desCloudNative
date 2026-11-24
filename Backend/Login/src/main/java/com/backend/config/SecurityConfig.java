@@ -73,6 +73,10 @@ public class SecurityConfig {
                 // Usuarios: perfil propio requiere scope, administración requiere Admin
                 .requestMatchers("/api/usuarios/me").hasAuthority(scope)
                 .requestMatchers("/api/usuarios/**").hasRole("Admin")
+                // Compras: clientes y administradores
+                .requestMatchers(HttpMethod.POST, "/api/ordenes").hasAnyRole("Admin", "Cliente")
+                // Analítica en tiempo real (Kafka): solo administradores
+                .requestMatchers("/api/analitica/**").hasRole("Admin")
                 // Claims del token
                 .requestMatchers("/api/me").hasAuthority(scope)
                 .anyRequest().authenticated()

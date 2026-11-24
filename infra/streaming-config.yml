@@ -1,0 +1,25 @@
+# =====================================================================
+#  Configuración de streaming de referencia - Nexus Gaming (Kafka)
+#  Nombres centralizados que se copian en el application.yml de:
+#  Productos (productor), Analitica y Notificaciones (consumidores)
+#  y KafkaAdmin (declaración de tópicos con sus parámetros).
+# =====================================================================
+
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+
+app:
+  streaming:
+    topics:
+      ventas: nexus.ventas.eventos
+      inventario: nexus.inventario.eventos
+      ventas-dlt: nexus.ventas.eventos.DLT
+      inventario-dlt: nexus.inventario.eventos.DLT
+    consumer-groups:
+      analitica: nexus.analitica          # indicadores en tiempo real (concurrencia 3)
+      notificaciones: nexus.notificaciones # alertas de alto monto y quiebre de stock
+    reintentos:
+      intervalo-inicial-ms: 1000
+      multiplicador: 2.0
+      maximo: 3

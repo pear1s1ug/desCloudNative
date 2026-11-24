@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ShoppingBag, Gamepad2, User, LogOut, Search, ShieldCheck } from 'lucide-react';
+import { ShoppingBag, Gamepad2, User, LogOut, Search, ShieldCheck, Activity } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../auth/msalConfig';
@@ -42,6 +42,11 @@ export const Navbar = ({ searchTerm, setSearchTerm }) => {
           {hasRole(ROLES.ADMIN) && (
             <Link to="/admin" className="text-sm font-semibold text-[#7f00ff] hover:text-[#00f2fe] transition-colors flex items-center gap-1">
               <ShieldCheck className="w-4 h-4" /> Admin
+            </Link>
+          )}
+          {hasRole(ROLES.ADMIN) && (
+            <Link to="/analitica" className="text-sm font-semibold text-[#7f00ff] hover:text-[#00f2fe] transition-colors flex items-center gap-1">
+              <Activity className="w-4 h-4" /> Analítica
             </Link>
           )}
 

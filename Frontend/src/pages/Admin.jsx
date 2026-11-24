@@ -99,7 +99,7 @@ export const Admin = () => {
             onChange={(e) => setForm({ ...form, categoria: e.target.value })}
             className={input}
           >
-            {['Teclados', 'Periféricos', 'Pantallas', 'Muebles Gamer'].map((c) => (
+            {['Teclados', 'Periféricos', 'Pantallas', 'Muebles Gamer', 'Componentes'].map((c) => (
               <option key={c}>{c}</option>
             ))}
           </select>

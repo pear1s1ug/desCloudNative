@@ -31,22 +31,17 @@
                 <lombok.version>1.18.48</lombok.version>
         </properties>
         <dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-kafka</artifactId>
+		</dependency>
                 <dependency>
                         <groupId>org.springframework.boot</groupId>
                         <artifactId>spring-boot-starter-data-jpa</artifactId>
                 </dependency>
                 <dependency>
                         <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-kafka</artifactId>
-                </dependency>
-                <!-- Spring Kafka JsonSerializer aún usa Jackson 2 -->
-                <dependency>
-                        <groupId>com.fasterxml.jackson.core</groupId>
-                        <artifactId>jackson-databind</artifactId>
-                </dependency>
-                <dependency>
-                        <groupId>com.fasterxml.jackson.datatype</groupId>
-                        <artifactId>jackson-datatype-jsr310</artifactId>
+                        <artifactId>spring-boot-starter-amqp</artifactId>
                 </dependency>
                 <dependency>
                         <groupId>org.springframework.boot</groupId>
@@ -117,17 +112,6 @@
                         <artifactId>spring-boot-starter-webmvc-test</artifactId>
                         <scope>test</scope>
                 </dependency>
-                <!-- Monitoreo: health, metricas y endpoint Prometheus -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-actuator</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.micrometer</groupId>
-            <artifactId>micrometer-registry-prometheus</artifactId>
-            <scope>runtime</scope>
-        </dependency>
-
         </dependencies>
 
         <build>

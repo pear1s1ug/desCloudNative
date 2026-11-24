@@ -2,7 +2,7 @@
 #  Monitoreo de Kafka - Nexus Gaming
 #  kafka-exporter (lag y offsets) + Prometheus (metricas y alertas) + Grafana (dashboard)
 #
-#  Requisito: el broker de infra/kafka debe estar arriba (usa su red kafka_kafka_net).
+#  Requisito: el broker de infra/kafka debe estar arriba (usa su red nexus-kafka).
 #  Uso (desde esta carpeta):
 #    docker compose up -d
 #    docker compose ps
@@ -11,7 +11,7 @@
 #    Prometheus     -> http://localhost:9090   (alertas en /alerts)
 #    Grafana        -> http://localhost:3000   (usuario/clave en infra/monitoring/.env)
 #    kafka-exporter -> http://localhost:9308/metrics
-#  Kafka UI sigue en http://localhost:8080 (infra/kafka).
+#  Kafka UI sigue en http://localhost:8080 (infra/kafka-ui).
 # =====================================================================
 
 services:
@@ -20,7 +20,9 @@ services:
     container_name: kafka-exporter
     restart: unless-stopped
     command:
-      - --kafka.server=kafka:29092
+      - --kafka.server=kafka-1:29092
+      - --kafka.server=kafka-2:29092
+      - --kafka.server=kafka-3:29092
       - --topic.filter=^nexus\..*
       - --group.filter=^nexus\..*
     ports:
@@ -43,7 +45,7 @@ services:
     ports:
       - "127.0.0.1:9090:9090"
     extra_hosts:
-      # los microservicios Spring Boot corren en Windows (fuera de Docker)
+      # los microservicios Spring Boot corren en el host (fuera de Docker)
       - "host.docker.internal:host-gateway"
     depends_on:
       - kafka-exporter
@@ -78,4 +80,4 @@ volumes:
 networks:
   kafka_net:
     external: true
-    name: kafka_kafka_net
+    name: nexus-kafka

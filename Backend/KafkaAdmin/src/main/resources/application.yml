@@ -1,0 +1,75 @@
+spring:
+  config:
+    import: "optional:file:.env[.properties]"
+  application:
+    name: kafkaadmin-service
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+    admin:
+      client-id: kafkaadmin-service
+      fail-fast: false             # el servicio arranca aunque el clúster aún no responda
+      modify-topic-configs: true   # app.kafka.topicos es la fuente de verdad de las configuraciones
+      auto-create: true
+
+server:
+  port: ${SERVER_PORT:8087}
+
+app:
+  security:
+    issuer: ${AZURE_ISSUER}
+    jwk-set-uri: ${AZURE_JWKS_URI}
+    audiences: ${AZURE_AUDIENCES}
+    required-scope: ${AZURE_REQUIRED_SCOPE:access_as_user}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
+  # =====================================================================
+  #  Tópicos del sistema y sus parámetros de administración.
+  #  Copia de infra/streaming-config.yml. Ver justificación en infra/eventos.md.
+  # =====================================================================
+  kafka:
+    topicos:
+      - nombre: nexus.ventas.eventos
+        proposito: Historial de ventas para analítica; se puede re-procesar 7 días
+        particiones: 3            # hasta 3 consumidores en paralelo por grupo
+        replicas: 3               # una copia en cada broker
+        configuraciones:
+          cleanup.policy: delete
+          retention.ms: "604800000"       # 7 días
+          min.insync.replicas: "2"        # con acks=all tolera la caída de 1 broker
+          compression.type: lz4
+          segment.ms: "86400000"          # segmentos diarios (la retención borra por segmento)
+          max.message.bytes: "1048576"
+      - nombre: nexus.inventario.eventos
+        proposito: Estado vigente del stock por producto (key = productoId)
+        particiones: 3
+        replicas: 3
+        configuraciones:
+          cleanup.policy: compact         # conserva el último stock de cada producto
+          min.compaction.lag.ms: "60000"  # los cambios recientes quedan visibles 1 min antes de compactar
+          delete.retention.ms: "86400000"
+          segment.ms: "3600000"           # segmentos de 1 h para que la compactación avance
+          min.cleanable.dirty.ratio: "0.1"
+          min.insync.replicas: "2"
+          compression.type: lz4
+      - nombre: nexus.ventas.eventos.DLT
+        proposito: Ventas que no se pudieron procesar (para análisis manual)
+        particiones: 3
+        replicas: 3
+        configuraciones:
+          cleanup.policy: delete
+          retention.ms: "1209600000"      # 14 días para revisar y reprocesar
+          min.insync.replicas: "2"
+      - nombre: nexus.inventario.eventos.DLT
+        proposito: Movimientos de inventario que no se pudieron procesar
+        particiones: 3
+        replicas: 3
+        configuraciones:
+          cleanup.policy: delete
+          retention.ms: "1209600000"
+          min.insync.replicas: "2"
+
+logging:
+  level:
+    org.apache.kafka: WARN

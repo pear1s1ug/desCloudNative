@@ -5,6 +5,7 @@ import { Login } from '../pages/Login';
 import { CartPage } from '../pages/CartPage';
 import { Profile } from '../pages/Profile';
 import { Admin } from '../pages/Admin';
+import { Analitica } from '../pages/Analitica';
 import { ProtectedRoute } from './ProtectedRoute';
 import { ROLES } from '../auth/msalConfig';
 
@@ -43,6 +44,14 @@ export const AppRouter = ({ searchTerm }) => {
         element={
           <ProtectedRoute roles={[ROLES.ADMIN]}>
             <Admin />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/analitica"
+        element={
+          <ProtectedRoute roles={[ROLES.ADMIN]}>
+            <Analitica />
           </ProtectedRoute>
         }
       />

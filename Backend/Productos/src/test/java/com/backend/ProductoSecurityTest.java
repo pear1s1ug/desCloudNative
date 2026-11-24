@@ -9,7 +9,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import com.backend.messaging.producer.OrdenEventPublisher;
+import com.backend.messaging.producer.ProductoEventPublisher;
+import com.backend.streaming.producer.InventarioStreamPublisher;
+import com.backend.streaming.producer.VentaStreamPublisher;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -30,6 +35,12 @@ class ProductoSecurityTest {
 
     @Autowired
     private MockMvc mvc;
+
+    // Los tests de seguridad no dependen de los brokers
+    @MockitoBean private ProductoEventPublisher productoEventPublisher;
+    @MockitoBean private OrdenEventPublisher ordenEventPublisher;
+    @MockitoBean private InventarioStreamPublisher inventarioStreamPublisher;
+    @MockitoBean private VentaStreamPublisher ventaStreamPublisher;
 
     @Autowired
     private CategoriaRepository categoriaRepository;

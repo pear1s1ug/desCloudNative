@@ -1,0 +1,38 @@
+{
+  "interactiveLogin": false,
+  "httpServer": "NettyWrapper",
+  "tokenCallbacks": [
+    {
+      "issuerId": "nexus",
+      "tokenExpiry": 3600,
+      "requestMappings": [
+        {
+          "requestParam": "client_id",
+          "match": "nexus-admin",
+          "claims": {
+            "sub": "c1a8e2f0-0000-4000-8000-00000000a001",
+            "oid": "c1a8e2f0-0000-4000-8000-00000000a001",
+            "name": "Admin Test",
+            "preferred_username": "admin.test@nexusgaming.local",
+            "roles": ["Admin"],
+            "scp": "access_as_user",
+            "aud": ["api://nexus-gaming-local"]
+          }
+        },
+        {
+          "requestParam": "client_id",
+          "match": "nexus-cliente",
+          "claims": {
+            "sub": "c1a8e2f0-0000-4000-8000-00000000c002",
+            "oid": "c1a8e2f0-0000-4000-8000-00000000c002",
+            "name": "Cliente Test",
+            "preferred_username": "cliente.test@nexusgaming.local",
+            "roles": ["Cliente"],
+            "scp": "access_as_user",
+            "aud": ["api://nexus-gaming-local"]
+          }
+        }
+      ]
+    }
+  ]
+}

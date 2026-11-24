@@ -1,0 +1,34 @@
+# =====================================================================
+#  Kafka UI - Nexus Gaming
+#  Consola web para administrar brokers, tópicos, particiones, mensajes
+#  y consumer groups del clúster de infra/kafka.
+#
+#  Requisito: el clúster debe estar arriba (usa su red nexus-kafka).
+#  Uso (desde esta carpeta):
+#    docker compose up -d
+#    abrir http://localhost:8080
+# =====================================================================
+
+services:
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    container_name: kafka-ui
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: nexus-gaming
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper-1:2181,zookeeper-2:2181,zookeeper-3:2181
+      # Métricas de cada broker por JMX (bytes in/out, mensajes por segundo)
+      KAFKA_CLUSTERS_0_METRICS_TYPE: JMX
+      KAFKA_CLUSTERS_0_METRICS_PORT: 9101
+      DYNAMIC_CONFIG_ENABLED: "false"
+      LOGGING_LEVEL_ROOT: warn
+    networks:
+      - nexus-kafka
+
+networks:
+  nexus-kafka:
+    external: true
+    name: nexus-kafka

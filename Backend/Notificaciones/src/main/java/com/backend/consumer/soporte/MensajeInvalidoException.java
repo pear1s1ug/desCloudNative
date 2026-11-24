@@ -2,7 +2,7 @@ package com.backend.consumer.soporte;
 
 /**
  * Error NO recuperable: el mensaje trae datos inválidos y reintentarlo no sirve.
- * DefaultErrorHandler lo envía directo al topic DLT (excepción no reintentable).
+ * ProcesadorConAck lo envía directo a la DLQ (NACK sin requeue).
  */
 public class MensajeInvalidoException extends RuntimeException {
     public MensajeInvalidoException(String message) {

@@ -4,7 +4,7 @@ spring:
   application:
     name: productos-service
 
-  # Base de datos (RDS)
+  # Base de datos (RDS en la nube, PostgreSQL local en desarrollo)
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
@@ -15,13 +15,31 @@ spring:
       ddl-auto: none
     show-sql: false
 
+  # RabbitMQ (clúster de 2 nodos) - tareas asíncronas de la Ev 2
+  rabbitmq:
+    addresses: ${RABBIT_ADDRESSES:localhost:5672,localhost:5673}
+    username: ${RABBIT_USER}
+    password: ${RABBIT_PASS}
+
+  # Kafka (3 brokers) - streaming de ventas e inventario de la Ev 3
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+    client-id: productos-service
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all                      # el líder espera a las réplicas en ISR (min.insync.replicas=2)
+      retries: 10
+      compression-type: lz4
+      batch-size: 32KB
       properties:
-        spring.json.add.type.headers: false
+        enable.idempotence: true     # sin duplicados por reintentos del productor
+        max.in.flight.requests.per.connection: 5
+        linger.ms: 10                # agrupa envíos cercanos en un mismo batch
+        delivery.timeout.ms: 30000
+        request.timeout.ms: 10000
+        max.block.ms: 5000           # si no hay brokers, la petición HTTP no queda colgada
+        spring.json.add.type.headers: false   # el contrato es el JSON, no la clase Java
 
 server:
   port: ${SERVER_PORT:8082}
@@ -38,50 +56,39 @@ app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
 
-  # Mensajería: nombres centralizados (copia de infra/messaging-config.yml)
+  # RabbitMQ: nombres centralizados (copia de infra/messaging-config.yml)
   messaging:
-    topics:
-      usuario-registrado: nexus.usuario.registrado
-      orden-creada: nexus.orden.creada
-      producto-eventos: nexus.producto.eventos
-    dlt:
-      usuario-registrado: nexus.usuario.registrado.DLT
-      orden-creada: nexus.orden.creada.DLT
-      producto-eventos: nexus.producto.eventos.DLT
-    consumer-groups:
-      notificaciones: nexus.notificaciones
-      tickets: nexus.tickets
-      inventario: nexus.inventario
-    partitions: 3
-    replication-factor: 1
+    exchanges:
+      direct: nexus.direct
+      topic: nexus.topic
+      dlx: nexus.dlx
+    queues:
+      notificaciones: nexus.notificaciones.queue
+      tickets: nexus.tickets.queue
+      inventario: nexus.inventario.queue
+    dlq:
+      notificaciones: nexus.notificaciones.dlq
+      tickets: nexus.tickets.dlq
+      inventario: nexus.inventario.dlq
+    routing-keys:
+      usuario-registrado: usuario.registrado
+      orden-creada: orden.creada
+      producto-patron: producto.#
+      producto-creado: producto.creado
+      producto-actualizado: producto.actualizado
+      producto-eliminado: producto.eliminado
+      producto-stock-bajo: producto.stock.bajo
+    ttl-ms: 30000
+    dlq-ttl-ms: 86400000
     max-reintentos: 3
 
-# =====================================================================
-#  Monitoreo (Actuator + Prometheus). Ver MONITOREO_KAFKA.md
-#  Solo se exponen health, info y prometheus; el resto de endpoints queda cerrado.
-# =====================================================================
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info,prometheus
-  endpoint:
-    health:
-      show-components: always
-      show-details: never
-      probes:
-        enabled: true
-  health:
-    kafka:
-      enabled: ${MANAGEMENT_HEALTH_KAFKA_ENABLED:true}
-  metrics:
-    tags:
-      application: ${spring.application.name}
-  info:
-    env:
-      enabled: true
+  # Kafka: nombres centralizados (copia de infra/streaming-config.yml)
+  streaming:
+    topics:
+      ventas: nexus.ventas.eventos
+      inventario: nexus.inventario.eventos
+    stock-minimo: 5
 
-info:
-  app:
-    name: ${spring.application.name}
-    descripcion: Nexus Gaming - microservicio con Kafka
+logging:
+  level:
+    org.apache.kafka: WARN
